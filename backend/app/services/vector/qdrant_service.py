@@ -30,7 +30,8 @@ class QdrantVectorService:
                 host=self.settings.qdrant_host,
                 port=self.settings.qdrant_port,
                 api_key=self.settings.qdrant_api_key,
-                timeout=3.0,
+                https=False,
+                timeout=10.0,
             )
         return self._client
 
