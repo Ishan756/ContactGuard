@@ -5,6 +5,8 @@ from sqlalchemy.pool import StaticPool
 
 from app.core.embeddings.factory import get_embedding_provider
 from app.core.embeddings.mock import DeterministicEmbeddingProvider
+from app.core.llm.factory import get_llm_provider
+from app.core.llm.mock import MockLLMProvider
 from app.db.models import Base
 from app.db.session import get_db, get_session_factory
 from app.main import app
@@ -69,6 +71,7 @@ async def async_client():
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_session_factory] = lambda: TestingSessionLocal
     app.dependency_overrides[get_embedding_provider] = lambda: DeterministicEmbeddingProvider(dimension=768)
+    app.dependency_overrides[get_llm_provider] = lambda: MockLLMProvider(model_name="mock-clause-extractor")
     async with AsyncClient(
         transport=ASGITransport(app=app),
         base_url="http://test",
