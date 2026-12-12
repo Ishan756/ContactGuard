@@ -247,4 +247,6 @@ VALIDATION_DUPLICATE_DETECTION=true
 ```
 
 LLM provider configuration is shared with clause extraction. Use `LLM_PROVIDER=mock` for
-offline tests and `LLM_PROVIDER=gemini` with a valid `GEMINI_API_KEY` for production.
+offline tests, `LLM_PROVIDER=gemini` with a valid `GEMINI_API_KEY` for production, or
+`LLM_PROVIDER=ollama` (with `EMBEDDING_PROVIDER=ollama` for retrieval embeddings) for
+air-gapped on-premise deployments backed by a local Ollama server.

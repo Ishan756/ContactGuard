@@ -47,7 +47,7 @@
 ### 2.3 Data & Storage Subsystems
 - **PostgreSQL**: Stores contract entities, document ownership metadata, policies (`policies`, `policy_chunks`), multi-agent evaluation traces, and audit trails. Connection pooling, pre-ping, recycle, and graceful disposal are configurable for production.
 - **Qdrant**: High-performance vector database storing dense vector embeddings of policy chunks (`company_policies` collection) for sub-millisecond semantic retrieval against individual contract clauses.
-- **Embedding Provider Interface**: Pluggable interface (`EmbeddingProvider`) with Gemini API (`GeminiEmbeddingProvider` using `text-embedding-004`) and zero-cost deterministic mock provider (`DeterministicEmbeddingProvider`) for isolated testing.
+- **Embedding Provider Interface**: Pluggable interface (`EmbeddingProvider`) with Gemini API (`GeminiEmbeddingProvider` using `text-embedding-004`), local on-premise Ollama (`OllamaEmbeddingProvider`, e.g. `nomic-embed-text`, selected with `EMBEDDING_PROVIDER=ollama`), and zero-cost deterministic mock provider (`DeterministicEmbeddingProvider`) for isolated testing.
 
 ### 2.4 Policy Knowledge Base & Retrieval Subsystem
 - **Policy Ingestion (`/api/v1/policies`)**: Administrators upload policies via raw text or PDF/DOCX documents (reusing secure document ingestion). Documents are split into semantic chunks preserving source page numbers, headings, and character offsets.
