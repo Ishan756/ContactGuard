@@ -159,7 +159,10 @@ class Settings(BaseSettings):
     )
     embedding_provider: str = Field(
         default="gemini",
-        description="Embedding provider ('gemini' or 'mock' / 'deterministic')",
+        description=(
+            "Embedding provider ('gemini', 'ollama', or 'mock' / 'deterministic'); "
+            "'ollama' keeps data on-premise using a local Ollama server"
+        ),
     )
     embedding_model: str = Field(
         default="text-embedding-004",
@@ -170,10 +173,27 @@ class Settings(BaseSettings):
         description="Vector embedding dimensions (768 for text-embedding-004)",
     )
 
+    # Local On-Premise AI (Ollama)
+    ollama_base_url: str = Field(
+        default="http://localhost:11434",
+        description="Base URL of the local Ollama server used when a provider is 'ollama'",
+    )
+    ollama_llm_model: str = Field(
+        default="llama3.1",
+        description="Ollama model for LLM reasoning when LLM_PROVIDER=ollama",
+    )
+    ollama_embedding_model: str = Field(
+        default="nomic-embed-text",
+        description="Ollama model for embeddings when EMBEDDING_PROVIDER=ollama",
+    )
+
     # LLM Provider Abstraction
     llm_provider: str = Field(
         default="gemini",
-        description="LLM provider for clause extraction ('gemini' or 'mock')",
+        description=(
+            "LLM provider for clause extraction ('gemini', 'ollama', or 'mock'); "
+            "'ollama' keeps data on-premise using a local Ollama server"
+        ),
     )
     llm_model: str | None = Field(
         default=None,
@@ -437,7 +457,11 @@ class Settings(BaseSettings):
     @property
     def resolved_llm_model(self) -> str:
         """Effective model name for the configured LLM provider."""
-        return self.llm_model or self.gemini_default_model
+        if self.llm_model:
+            return self.llm_model
+        if self.llm_provider.strip().lower() == "ollama":
+            return self.ollama_llm_model
+        return self.gemini_default_model
 
 
 @lru_cache

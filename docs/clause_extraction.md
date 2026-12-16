@@ -16,7 +16,7 @@ DocumentTextMap (reconstructed, offset-addressable contract text)
 ContractChunker (bounded windows + overlap)
         |
         v
-LLMProvider.generate_structured (Gemini or explicit mock)
+LLMProvider.generate_structured (Gemini, local Ollama, or explicit mock)
         |
         v
 ClauseCandidate validation -> exact citation lookup -> deduplication
@@ -27,7 +27,7 @@ clause_extraction_runs + clauses tables
 
 Key modules:
 
-- `app/core/llm/` — provider abstraction, Gemini implementation, mock provider, factory.
+- `app/core/llm/` - provider abstraction, Gemini + Ollama implementations, mock provider, factory.
 - `app/schemas/clause.py` — typed clause schema, categories, and API response models.
 - `app/services/clause/chunker.py` — long-contract splitting with overlap and source mapping.
 - `app/services/clause/service.py` — prompt construction, validation, deduplication, persistence.
@@ -47,12 +47,14 @@ All provider settings come from environment variables. Credentials are never har
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `LLM_PROVIDER` | `gemini` | `gemini` or `mock` |
+| `LLM_PROVIDER` | `gemini` | `gemini`, `ollama`, or `mock` |
 | `GEMINI_API_KEY` | unset | Required when `LLM_PROVIDER=gemini` |
-| `LLM_MODEL` | `GEMINI_DEFAULT_MODEL` | Model name override |
+| `LLM_MODEL` | provider default | Model name override (`GEMINI_DEFAULT_MODEL` / `OLLAMA_LLM_MODEL`) |
 | `LLM_TIMEOUT_SECONDS` | `45` | Per-request timeout |
 | `LLM_MAX_RETRIES` | `2` | Retries after the initial failed attempt |
 | `LLM_MAX_OUTPUT_TOKENS` | `8192` | Maximum structured output tokens |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Base URL of the local Ollama server when `LLM_PROVIDER=ollama` |
+| `OLLAMA_LLM_MODEL` | `llama3.1` | Ollama model used when `LLM_PROVIDER=ollama` and `LLM_MODEL` is unset |
 | `CLAUSE_CHUNK_SIZE` | `6000` | Target characters per extraction window |
 | `CLAUSE_CHUNK_OVERLAP` | `600` | Character overlap between windows |
 | `CLAUSE_MIN_CONFIDENCE` | `0.5` | Below this value a clause is flagged for review |
@@ -68,6 +70,22 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 If `GEMINI_API_KEY` is missing, the provider factory raises a clear
 `CONFIGURATION_ERROR` (HTTP 503) instead of silently using a fake model.
+
+### Air-Gapped On-Premise (Ollama)
+
+Run a local [Ollama](https://ollama.com) server and pull a JSON-capable model.
+Contract data is sent only to `OLLAMA_BASE_URL`; nothing leaves your network.
+
+```bash
+ollama pull llama3.1
+export LLM_PROVIDER=ollama
+export OLLAMA_BASE_URL="http://localhost:11434"
+export OLLAMA_LLM_MODEL="llama3.1"   # or set LLM_MODEL
+# No GEMINI_API_KEY required.
+```
+
+Only Ollama's native API is supported; an OpenAI-compatible vLLM endpoint is not
+implemented.
 
 ### Offline / CI (mock)
 
