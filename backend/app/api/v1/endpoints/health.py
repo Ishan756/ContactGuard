@@ -24,8 +24,9 @@ START_TIME = time.time()
 async def check_qdrant(settings: Settings) -> ComponentHealth:
     """Check connectivity to Qdrant vector database."""
     start = time.perf_counter()
-    url = f"http://{settings.qdrant_host}:{settings.qdrant_port}/readyz"
     try:
+        base_url = httpx.URL(settings.qdrant_http_endpoint)
+        url = base_url.copy_with(path=f"{base_url.path.rstrip('/')}/readyz")
         async with httpx.AsyncClient(timeout=1.5) as client:
             resp = await client.get(url)
             latency = round((time.perf_counter() - start) * 1000, 2)

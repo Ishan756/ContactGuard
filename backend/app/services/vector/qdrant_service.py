@@ -27,10 +27,9 @@ class QdrantVectorService:
     def get_client(self) -> AsyncQdrantClient:
         if self._client is None:
             self._client = AsyncQdrantClient(
-                host=self.settings.qdrant_host,
-                port=self.settings.qdrant_port,
+                url=self.settings.qdrant_http_endpoint,
+                port=None,
                 api_key=self.settings.qdrant_api_key,
-                https=False,
                 timeout=10.0,
             )
         return self._client
