@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import AnyHttpUrl, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -138,6 +138,9 @@ class Settings(BaseSettings):
     )
 
     # Vector Database (Qdrant)
+    qdrant_url: AnyHttpUrl | None = Field(
+        default=None, description="Qdrant REST URL; takes precedence over host and port"
+    )
     qdrant_host: str = Field(default="localhost", description="Qdrant host")
     qdrant_port: int = Field(default=6333, description="Qdrant HTTP port")
     qdrant_grpc_port: int = Field(default=6334, description="Qdrant gRPC port")
@@ -453,6 +456,12 @@ class Settings(BaseSettings):
             f"postgresql+asyncpg://{self.postgres_user}:{self.postgres_password}@"
             f"{self.postgres_server}:{self.postgres_port}/{self.postgres_db}"
         )
+
+    @property
+    def qdrant_http_endpoint(self) -> str:
+        if self.qdrant_url is not None:
+            return str(self.qdrant_url)
+        return f"http://{self.qdrant_host}:{self.qdrant_port}"
 
     @property
     def resolved_llm_model(self) -> str:
